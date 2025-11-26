@@ -1,0 +1,53 @@
+﻿syntax = "proto3";
+
+package Mirror;
+
+// Serviço gRPC para espelhamento de arquivos
+service MirrorService {
+    // Criação ou modificação de arquivo
+    rpc UploadFile(stream FileChunk) returns (FileResponse);
+
+    // Exclusão de arquivo
+    rpc DeleteFile(FileDeletionRequest) returns (FileResponse);
+
+    // Renomeio de arquivo
+    rpc RenameFile(FileRenameRequest) returns (FileResponse);
+
+    rpc CheckExists (FileCheckRequest) returns (FileCheckResponse);
+
+    rpc CheckSame   (FileCheckRequest) returns (FileCheckResponse);
+}
+
+// Mensagem para envio de arquivo (criação ou modificação)
+message FileChunk {
+    string path = 1;     // Enviado só no primeiro chunk
+    bytes data = 2;      // Conteúdo em pedaços
+    string action = 3;   // create/modify (só no primeiro chunk)
+}
+
+// Mensagem para exclusão de arquivo
+message FileDeletionRequest {
+    string path = 1;
+}
+
+// Mensagem para renomeio de arquivo
+message FileRenameRequest {
+    string oldPath = 1;
+    string newPath = 2;
+}
+
+// Resposta genérica do servidor
+message FileResponse {
+    bool success = 1;
+    string message = 2;       // opcional, pode conter erro ou info
+}
+
+message FileCheckRequest {
+  string path = 1;
+}
+
+message FileCheckResponse {
+  bool exists = 1;
+  bool same = 2;
+  string message = 3;
+}
